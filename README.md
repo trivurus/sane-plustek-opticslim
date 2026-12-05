@@ -8,15 +8,16 @@ Native `x86_64` Linux driver ([SANE 1.0](https://wiki.archlinux.org/title/SANE) 
 
 What happens when a systems programmer with 30 years of low-level experience gets his hands on a good A3 flatbed scanner with no Linux driver? The solution was straightforward: capture the raw USB traffic, map out the undocumented `GL126` protocol from scratch, and build a native driver.
 
-Honestly, it was a brutal, exhausting grind, and more than once I was close to scrapping the whole thing. I originally meant it as a simple tool for my own needs, until my modesty got in the way: I wanted to share the driver with everyone, knowing how many people were hoping for one. And if I was going to share a solution with other Linux users, a bare `.so` library wouldn't cut it. So I ended up doing the job properly: a SANE backend, a 48-bit image pipeline, a daemon for the physical buttons (with OCR and PDF export), and a bilingual GTK3 settings app that is ready to go right after install.
+Honestly, it was a brutal, exhausting grind, and more than once I was close to scrapping the whole thing. I originally meant it as a simple tool for my own needs, until my modesty got in the way: I wanted to share the driver with everyone, knowing how many people were hoping for one. And if I was going to share a solution with other Linux users, a bare `.so` library wouldn't cut it. So I ended up doing the job properly: a SANE backend, a 48-bit image pipeline, smart page auto-cropping and deskewing, a daemon for the physical buttons (with OCR and PDF export), and a bilingual GTK3 settings app that is ready to go right after install.
 
-## Highlights (v1.5.0)
+## Highlights (v1.6.0)
 
+* **Smart Page Auto-Crop & Auto-Deskew (`v1.6.0`):** Automatically detects document borders against the dark lid backing mat, filters out dust specks, and straightens skewed pages up to `±20°` in a single `16.16` fixed-point pass (`--auto-crop`, `--deskew`, `--paper auto`, `--trim-mm`). A `< 0.08°` deadzone bypasses interpolation (`memcpy` fast path) so straight text stays pixel-sharp across `8-bit`, `16-bit` (`48-bit` RGB), and `1-bit` Lineart scans.
 * **Persistent `.shd` Calibration Cache & Instant Cold Start:** Caches per-device CIS dark/white shading and 16-bit AFE gain/offset tables in `~/.cache/plustek-gl126/*.shd` (integrity-verified) without wearing out on-board non-volatile memory. Cold-boot scans start in a single smooth forward stroke with zero triple lamp blinking, backed by a fast white-strip sanity check and manual recalibration controls in CLI, SANE, and GUI.
 * **High-Speed Hardware Scan & `121.9 mm/s` Carriage Return:** Native high-speed CIS timing (`75..300 DPI`) scans a full A3 platen in `7.44 s` at `300 DPI` (`58.0 mm/s`) and `4.50 s` at `150 DPI` (`96.0 mm/s`), paired with a rapid `121.9 mm/s` carriage return (`~3.5 s`) and a fast custom PNG Deflate encoder — completing an entire A3 `300 DPI` cycle in `~11.5 s`.
 * **True Uninterpolated Optical Pipeline (`75..1200 DPI`, up to 48-Bit):** Drives the stepper motor and CIS sensor at genuine per-DPI hardware timings (`75..300 DPI` fast mode, true optical `600 DPI`, plus `1200 DPI` sensor readout over the scanner's `600 DPI` mechanical drive), with true `24/48-bit` RGB Color, `8/16-bit` Grayscale with R/G/B channel dropout, and `1-bit` Lineart (`Threshold`, `Adaptive` OCR binarization with dark lid-mat noise suppression, and serpentine Floyd-Steinberg `Dither`).
 * **Rock-Solid SANE Streaming & Physical Front-Panel Buttons (`Scan`, `Email`, `OCR`, `PDF`):** Non-blocking SANE I/O (`sane_set_io_mode`) works seamlessly with `Document Scanner (Simple Scan)`, `Skanpage`, `Skanlite`, `XSane`, `GIMP`, and `scanimage`. Background user service `gl126-buttons.service` polls hardware buttons without locking USB while idle, builds compact searchable PDFs (`OCRmyPDF` / `Tesseract`), and opens attached email drafts in `Thunderbird`, `Betterbird`, `KMail`, or `Evolution` on Wayland and X11.
-* **Bilingual GTK3 Configurator (`gl126_tool --config-gui`):** Desktop settings app (*Plustek OpticSlim Scanner Settings*, `English + Español`) for paper sizes (`Full A3`, `A4`, `Letter`, `Legal`, `A5`), per-button formats, 6 PDF compression modes, OCR languages, mail client, and calibration cache management — saved to `~/.config/plustek-gl126/buttons.conf` and applied live without `sudo` or service restarts.
+* **Bilingual GTK3 Configurator (`gl126_tool --config-gui`):** Desktop settings app (*Plustek OpticSlim Scanner Settings*, `English + Español`) for paper sizes (`Full A3`, `Auto-Detect Page`, `A4`, `Letter`, `Legal`, `A5`), Smart Geometry (`Auto-Crop`, `Auto-Deskew`, `Edge Trim`), per-button formats, 6 PDF compression modes, OCR languages, mail client, and calibration cache management — saved to `~/.config/plustek-gl126/buttons.conf` and applied live without `sudo` or service restarts.
 
 > **Why `600 DPI` scans take longer here than on Windows (and look sharper):** By default, the standard Windows driver scans everything in a single fast `300 DPI` pass and resizes other resolutions in software — shrinking `75..200 DPI` previews and digitally stretching `600+ DPI` images. This Linux driver physically changes the motor and sensor speed to match the selected DPI: `75..150 DPI` previews finish faster, and `600 DPI` captures real optical detail instead of upscaled blur.
 
@@ -37,48 +38,50 @@ Download the latest package from the [**Releases**](https://github.com/trivurus/
 
 Install via `apt` in the terminal (avoid double-clicking in Ubuntu App Center, as `snap-store` often hangs on local `.deb` files):
 
-```bash
-sudo apt install ./sane-plustek-opticslim_1.5.0-1_amd64.deb
-```
+    sudo apt install ./sane-plustek-opticslim_1.6.0-1_amd64.deb
 
-### Option 2 — Arch Linux / CachyOS / Manjaro (AUR / `pacman`)
+### Option 2 — Arch Linux / CachyOS / Manjaro (`pacman`)
 
-Install `sane-plustek-opticslim-bin` from the AUR, or build locally from `plustek-opticslim-1.5.0-linux-x86_64.tar.gz`:
+Install the prebuilt native Arch package directly via `pacman`:
 
-```bash
-tar -xzf plustek-opticslim-1.5.0-linux-x86_64.tar.gz
-cd plustek-opticslim-1.5.0-linux-x86_64
-makepkg -si
-```
+    sudo pacman -U ./sane-plustek-opticslim-bin-1.6.0-1-x86_64.pkg.tar.zst
+
+*(Alternatively, you can build locally from `plustek-opticslim-1.6.0-linux-x86_64.tar.gz` via `makepkg -si`.)*
 
 ### Option 3 — Universal Self-Extracting Installer (Fedora, openSUSE, any modern Linux)
 
-```bash
-chmod +x plustek-opticslim-1.5.0-linux-x86_64.run
-./plustek-opticslim-1.5.0-linux-x86_64.run
-```
+    chmod +x plustek-opticslim-1.6.0-linux-x86_64.run
+    ./plustek-opticslim-1.6.0-linux-x86_64.run
 
 No reboot or manual `udevadm` / `systemctl` commands are needed. To uninstall at any time:
 
-```bash
-# Debian / Ubuntu / Mint
-sudo apt remove sane-plustek-opticslim
+    # Debian / Ubuntu / Mint
+    sudo apt remove sane-plustek-opticslim
 
-# Arch Linux / CachyOS / Manjaro
-sudo pacman -R sane-plustek-opticslim-bin
+    # Arch Linux / CachyOS / Manjaro
+    sudo pacman -R sane-plustek-opticslim-bin
 
-# Universal .run installer
-./plustek-opticslim-1.5.0-linux-x86_64.run --uninstall
-```
+    # Universal .run installer
+    ./plustek-opticslim-1.6.0-linux-x86_64.run --uninstall
+
+## CLI Quick Examples
+
+    # Open graphical settings for front-panel buttons, Auto-Crop/Deskew, and PDF compression
+    gl126_tool --config-gui
+
+    # Scan a crooked receipt or A4 sheet on the A3 glass with automatic border crop & deskew
+    gl126_tool --dpi 300 --deskew -o scan_cropped.png
+
+    # Compact color PDF (JPEG 4:2:0) or ultra-light 1-bit B&W fax PDF (CCITT Group 4)
+    gl126_tool --dpi 300 --deskew --pdf-comp jpeg420 -o document.pdf
+    gl126_tool --dpi 300 --mode bw-adaptive --deskew --pdf-comp g4 -o contract_bw.pdf
 
 ## Calibration Cache Management
 
 On the very first scan, the driver performs a full lamp/CIS shading calibration and saves it to `~/.cache/plustek-gl126/*.shd`. All subsequent scans — including after powering off the PC and scanner — start immediately in a single stroke. If ambient temperature changes significantly or after cleaning the reference glass strip, you can refresh or clear the cache at any time:
 
-```bash
-gl126_tool --recalibrate   # Recalibrate shading & AFE tables and update .shd cache
-gl126_tool --clear-cache   # Remove cached .shd files (next scan will recalibrate automatically)
-```
+    gl126_tool --recalibrate   # Recalibrate shading & AFE tables and update .shd cache
+    gl126_tool --clear-cache   # Remove cached .shd files (next scan will recalibrate automatically)
 
 You can also click **Recalibrate** or **Clear Cache** in *Plustek OpticSlim Scanner Settings* (`gl126_tool --config-gui` -> *Hardware & Service*).
 
@@ -86,15 +89,18 @@ You can also click **Recalibrate** or **Clear Cache** in *Plustek OpticSlim Scan
 
 | Asset | Target Systems | Contents |
 | :--- | :--- | :--- |
-| `sane-plustek-opticslim_1.5.0-1_amd64.deb` | Debian 12+, Ubuntu 22.04+, Mint 21+ | SANE backend (`1.0.62`), `gl126_tool` CLI/GUI, `udev` rules, `systemd` user button unit |
-| `plustek-opticslim-1.5.0-linux-x86_64.run` | Fedora, openSUSE, generic `x86_64` | Standalone self-extracting installer with `--uninstall` support |
-| `plustek-opticslim-1.5.0-linux-x86_64.tar.gz` | Arch Linux / manual setup | Binary bundle with `.desktop` launchers, install script, and `PKGBUILD` |
+| `sane-plustek-opticslim_1.6.0-1_amd64.deb` | Debian 12+, Ubuntu 22.04+, Mint 21+ | SANE backend (`1.0.63`), `gl126_tool` CLI/GUI, `udev` rules, `systemd` user button unit |
+| `sane-plustek-opticslim-bin-1.6.0-1-x86_64.pkg.tar.zst` | Arch Linux, CachyOS, Manjaro, EndeavourOS | Native `pacman` binary package with `udev` rules, `.desktop` launcher, and systemd user hook |
+| `plustek-opticslim-1.6.0-linux-x86_64.run` | Fedora, openSUSE, generic `x86_64` | Standalone self-extracting installer with `--uninstall` support |
+| `plustek-opticslim-1.6.0-linux-x86_64.tar.gz` | Arch Linux / portable manual setup | Binary bundle with `.desktop` launchers, install script, and `PKGBUILD` |
 
 Every GitHub Release includes a `SHA256SUMS` file so you can verify downloaded package checksums before installation:
 
-```bash
-sha256sum --ignore-missing -c SHA256SUMS
-```
+    sha256sum --ignore-missing -c SHA256SUMS
+
+## Support the Project
+
+This driver is completely free for personal use. If it saved your scanner from collecting dust or spared you a Windows VM, you can [buy me a coffee on Ko-fi](https://ko-fi.com/trivurus) — completely optional, always appreciated.
 
 ## Commercial Licensing
 

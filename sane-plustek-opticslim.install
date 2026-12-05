@@ -1,0 +1,42 @@
+_activate_gl126() {
+    command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q /usr/share/applications 2>/dev/null || true
+    udevadm control --reload-rules 2>/dev/null || true
+    udevadm trigger --action=add --subsystem-match=usb --attr-match=idVendor=07b3 2>/dev/null || true
+    for rundir in /run/user/[0-9]*; do
+        [ -S "$rundir/bus" ] || continue
+        uid="${rundir#/run/user/}"
+        [ "$uid" -ge 1000 ] 2>/dev/null || continue
+        usr="$(id -nu "$uid" 2>/dev/null || true)"
+        [ -n "$usr" ] || continue
+        if command -v runuser >/dev/null 2>&1; then
+            runuser -u "$usr" -- env XDG_RUNTIME_DIR="$rundir" DBUS_SESSION_BUS_ADDRESS="unix:path=$rundir/bus" systemctl --user daemon-reload 2>/dev/null || true
+            runuser -u "$usr" -- env XDG_RUNTIME_DIR="$rundir" DBUS_SESSION_BUS_ADDRESS="unix:path=$rundir/bus" systemctl --user restart gl126-buttons.service 2>/dev/null || true
+        fi
+    done
+}
+
+post_install() {
+    _activate_gl126
+}
+
+post_upgrade() {
+    _activate_gl126
+}
+
+pre_remove() {
+    for rundir in /run/user/[0-9]*; do
+        [ -S "$rundir/bus" ] || continue
+        uid="${rundir#/run/user/}"
+        [ "$uid" -ge 1000 ] 2>/dev/null || continue
+        usr="$(id -nu "$uid" 2>/dev/null || true)"
+        [ -n "$usr" ] || continue
+        if command -v runuser >/dev/null 2>&1; then
+            runuser -u "$usr" -- env XDG_RUNTIME_DIR="$rundir" DBUS_SESSION_BUS_ADDRESS="unix:path=$rundir/bus" systemctl --user stop gl126-buttons.service 2>/dev/null || true
+        fi
+    done
+}
+
+post_remove() {
+    command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database -q /usr/share/applications 2>/dev/null || true
+    udevadm control --reload-rules 2>/dev/null || true
+}
