@@ -109,7 +109,11 @@ This driver is completely free for personal use. If it saved your scanner from c
 
 ## Commercial Licensing
 
-Organizations, offices, digitization studios, system integrators, and hardware vendors requiring commercial deployment rights or OEM licensing can open an inquiry via GitHub Issues in this repository.
+Organizations, offices, digitization studios, system integrators, and hardware vendors requiring commercial deployment rights, multi-seat office licensing, or OEM bundling can contact the author directly via email:
+
+* **Email:** [trivurus@proton.me](mailto:trivurus@proton.me?subject=GL126%20Commercial%20License%20Inquiry)
+
+Please briefly specify your organization name, scanner model(s), and approximate number of Linux workstations (or OEM distribution volume).
 
 ## License & Disclaimer
 

@@ -21,7 +21,7 @@ install=sane-plustek-opticslim.install
 backup=('etc/sane.d/gl126.conf'
         'etc/sane.d/gl126/buttons.conf')
 source_x86_64=("https://github.com/trivurus/sane-plustek-opticslim/releases/download/v${pkgver}/plustek-opticslim-${pkgver}-linux-x86_64.tar.gz")
-sha256sums_x86_64=('68fe6fe6b535fc55cd542f124c7c8e85ca6f594dc5afac170ae41109d38e2fbb')
+sha256sums_x86_64=('50925fd8c8197e242a03ae9f5184f291483fa7885842901007fc714ae3fde47e')
 
 package() {
     local _srcroot="$srcdir/plustek-opticslim-${pkgver}-linux-x86_64"
