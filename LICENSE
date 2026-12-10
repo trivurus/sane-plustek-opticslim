@@ -15,7 +15,7 @@ license from the Author. Prohibited commercial uses include, without limitation:
   a) Internal deployment or daily operation within any for-profit company, sole
      proprietorship, office, service center, agency, or government entity;
   b) Using the Software to provide paid services (such as digitization, scanning,
-     archiving, optical disc mastering, or IT integration services);
+     archiving, document processing, or IT integration services);
   c) Bundling, pre-installing, or distributing the Software with hardware,
      kiosks, workstations, operating system images, or commercial software suites;
   d) Selling, leasing, sublicensing, or charging any fee for access to or
@@ -24,8 +24,8 @@ license from the Author. Prohibited commercial uses include, without limitation:
 3. COMMERCIAL LICENSING INQUIRIES
 System integrators, hardware vendors, and organizations seeking commercial
 deployment rights, OEM bundling, or custom engineering support may request a
-commercial license directly from the Author via the official project repository
-maintained by Valeriy Vasiliev on GitHub.
+commercial license directly from the Author at trivurus@proton.me or via the
+official project repository maintained by Valeriy Vasiliev on GitHub.
 
 4. RESTRICTIONS AND INTELLECTUAL PROPERTY
 The Software is licensed, not sold. Source code is proprietary and is not granted
@@ -41,7 +41,7 @@ Software and all checksums match the Author's official release.
 
 5. THIRD-PARTY LIBRARIES AND TRADEMARKS
 The Software dynamically links at runtime against standard system libraries
-(including GNU C Library, libusb, libudev, SANE API headers, or Qt libraries)
+(including GNU C Library, libusb, libudev, SANE API headers, or GTK3 libraries)
 governed by their respective open-source licenses (LGPLv2.1 / LGPLv3), which
 remain the property of their respective authors. All hardware brand and model
 names (such as Plustek and OpticSlim) are referenced solely to indicate hardware
