@@ -2,7 +2,7 @@
 # License: Personal and Non-Commercial Binary License Agreement
 
 pkgname=sane-plustek-opticslim-bin
-pkgver=1.6.1
+pkgver=1.6.2
 pkgrel=1
 pkgdesc="SANE backend, CLI/GUI scanner configurator, PDF generator, and button daemon for Plustek OpticSlim 1180 / 1680 / 2680 (GL126, x86_64)"
 arch=('x86_64')
@@ -21,15 +21,15 @@ install=sane-plustek-opticslim.install
 backup=('etc/sane.d/gl126.conf'
         'etc/sane.d/gl126/buttons.conf')
 source_x86_64=("https://github.com/trivurus/sane-plustek-opticslim/releases/download/v${pkgver}/plustek-opticslim-${pkgver}-linux-x86_64.tar.gz")
-sha256sums_x86_64=('50925fd8c8197e242a03ae9f5184f291483fa7885842901007fc714ae3fde47e')
+sha256sums_x86_64=('cc7afbdc7071509b4696920b3818515f7d219a61487366baabf7f153c6c889e6')
 
 package() {
     local _srcroot="$srcdir/plustek-opticslim-${pkgver}-linux-x86_64"
     [[ -d "$_srcroot" ]] || _srcroot="$startdir"
 
     install -Dm755 "$_srcroot/bin/x86_64/gl126_tool" "$pkgdir/usr/bin/gl126_tool"
-    install -Dm755 "$_srcroot/bin/x86_64/libsane-gl126.so.1.0.64" "$pkgdir/usr/lib/sane/libsane-gl126.so.1.0.64"
-    ln -sf libsane-gl126.so.1.0.64 "$pkgdir/usr/lib/sane/libsane-gl126.so.1"
+    install -Dm755 "$_srcroot/bin/x86_64/libsane-gl126.so.1.0.65" "$pkgdir/usr/lib/sane/libsane-gl126.so.1.0.65"
+    ln -sf libsane-gl126.so.1.0.65 "$pkgdir/usr/lib/sane/libsane-gl126.so.1"
     ln -sf libsane-gl126.so.1 "$pkgdir/usr/lib/sane/libsane-gl126.so"
     install -Dm644 "$_srcroot/configs/gl126.conf" "$pkgdir/etc/sane.d/gl126.conf"
     install -dm755 "$pkgdir/etc/sane.d/gl126"
