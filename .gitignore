@@ -1,7 +1,4 @@
-# Strict whitelist: block EVERYTHING by default (sources, binaries, archives, scripts, dumps)
 *
-
-# Explicitly allow ONLY public metadata & Arch packaging recipes
 !.gitignore
 !README.md
 !LICENSE
